@@ -16,6 +16,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 TIERS = "LMU"
 LENGTHS = ["3", "4", "5", "6"]
+LICENCE = ("<!-- The accepted-guess list (GAME_DATA.allowed) is derived from the en_GB Hunspell dictionary by Kevin Atkinson, "
+           "David Bartlett, Brian Kelk, Andrew Brown, Marco A.G. Pinto and others. Licence: GNU LGPL 2.1, "
+           "https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html ; "
+           "source and changes: https://github.com/hzhan7/guess-lah -->\n")
 
 
 def main():
@@ -66,6 +70,9 @@ def main():
     data = json.dumps({"words": words, "allowed": allowed}, ensure_ascii=False, separators=(",", ":"))
     data = data.replace("</", "<\\/")
     page = (ROOT / "src" / "template.html").read_text(encoding="utf-8").replace("__GAME_DATA__", data)
+    # the accepted-guess list is LGPL: every copy of the page has to say so
+    page = page.replace("<script>window.GAME_DATA", LICENCE + "<script>window.GAME_DATA", 1)
+    assert LICENCE in page
     head = ('<!doctype html>\n<html lang="en-GB">\n<head>\n<meta charset="utf-8">\n'
             '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n')
     (ROOT / "index.html").write_text(head + page, encoding="utf-8")

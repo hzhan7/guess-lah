@@ -1,9 +1,9 @@
-# Guess Lah! · Wordle for kids
+# Guess Lah!
 
 A word-guessing game for Singapore primary school pupils (P1–P6), with difficulty you can adjust.
-Guess the hidden English word. After each guess the tiles show which letters are in the right box, in the word but in another box, or not in the word.
+Guess the hidden English word. After each guess, a purple square means the letter is in the right box, an orange circle means it is in the word but in another box, and grey means it is not in the word.
 
-**Play:** https://hzhan7.github.io/Wordle-for-kids/
+**Play:** https://hzhan7.github.io/guess-lah/
 
 给新加坡小学生（P1–P6）玩的英文猜词游戏，难度可调。
 
@@ -14,8 +14,8 @@ Guess the hidden English word. After each guess the tiles show which letters are
 | P1 | Lower primary | 3 | 6 | shown from the start | yes | no |
 | P2 | Lower primary | 4 | 6 | tap to see anytime | yes | no |
 | P3 | Middle primary | 4 | 6 | after 1 guess | yes | yes |
-| P4 | Middle primary | 5 | 6 | after 2 guesses | yes | yes |
-| P5 | Upper primary | 5 | 6 | after 3 guesses | no | yes |
+| P4 | Middle primary | 5 | 7 | after 2 guesses | yes | yes |
+| P5 | Upper primary | 5 | 7 | after 3 guesses | no | yes |
 | P6 | Upper primary | 6 | 6 | after 3 guesses | no | yes |
 | Mix | any | 3–6 | 4–8 | your choice | your choice | your choice |
 
@@ -55,13 +55,14 @@ The build checks every entry and writes `index.html`. A word that appears in two
 index.html            the game (generated; this is what GitHub Pages serves)
 src/template.html     page, styles and game code
 data/tier_*.json      target words with meanings and example sentences
-data/allowed.txt      accepted guesses, 3–6 letters
+data/allowed.txt      accepted guesses, 3–6 letters (LGPL)
 tools/build.py        merges the data into index.html
 tools/build_dict.py   rebuilds allowed.txt from en_GB.dic / en_GB.aff
 ```
 
-## Credits
+## Credits and licences
 
-- Accepted-guess list derived from the en_GB Hunspell dictionary (Marco A.G. Pinto, David Bartlett, Brian Kelk, Andrew Brown and others), distributed with LibreOffice under the LGPL.
-- Fonts: Fredoka and Atkinson Hyperlegible, from Google Fonts.
-- Inspired by the word-guessing game genre. This is an independent project, not affiliated with any other word game.
+- `data/allowed.txt` (also embedded in `index.html`) is derived from the en_GB Hunspell dictionary by Kevin Atkinson, David Bartlett, Brian Kelk, Andrew Brown, Marco A.G. Pinto and others, as distributed with LibreOffice. Changes made here (15 November 2026): affixes expanded, only 3–6 letter words kept, proper nouns removed; `tools/build_dict.py` does this. That list stays under the GNU LGPL: see [licenses/LGPL-2.1.txt](licenses/LGPL-2.1.txt) and the original notice in [licenses/README_en_GB.txt](licenses/README_en_GB.txt).
+- Fonts: Fredoka and Atkinson Hyperlegible, SIL Open Font License 1.1, loaded from Google Fonts.
+- The target words, meanings, example sentences, page design and code were made for this project.
+- Independent project, not affiliated with or endorsed by any other word game or its publisher.

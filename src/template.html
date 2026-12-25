@@ -18,11 +18,11 @@
   --key: #D9E1ED;
   --key-ink: #17213B;
   --ghost: #9AA6BE;
-  --correct: #1D9A71;
+  --correct: #5B4BC4;
   --on-correct: #FFFFFF;
-  --present: #E5A322;
-  --on-present: #2B1F00;
-  --present-soft: #FCF1D9;
+  --present: #FF9F6E;
+  --on-present: #3A1400;
+  --present-soft: #FFE9DD;
   --absent: #7B859A;
   --on-absent: #FFFFFF;
   --accent: #D7354A;
@@ -38,7 +38,7 @@
   :root:not([data-theme="light"]) {
     --bg: #0F1529; --surface: #19213A; --ink: #EEF2FA; --ink-soft: #AEB9D3; --muted: #9AA6C3;
     --line: #2C3756; --tile-line: #3A4668; --hover: #232D4B; --key: #56638B; --key-ink: #EEF2FA; --ghost: #5E6A8A;
-    --correct: #23A078; --on-correct: #FFFFFF; --present: #D9A02B; --on-present: #241A00; --present-soft: #3A3017;
+    --correct: #6F5DDB; --on-correct: #FFFFFF; --present: #F59467; --on-present: #2E1000; --present-soft: #41291D;
     --absent: #2E3654; --on-absent: #B9C2D8; --accent: #F0586B; --on-accent: #1A0B10; --focus: #7AA7FF;
     --backdrop: rgb(0 0 0 / 0.6); --shadow: 0 14px 40px rgb(0 0 0 / 0.5);
     color-scheme: dark;
@@ -47,7 +47,7 @@
 :root[data-theme="dark"] {
   --bg: #0F1529; --surface: #19213A; --ink: #EEF2FA; --ink-soft: #AEB9D3; --muted: #9AA6C3;
   --line: #2C3756; --tile-line: #3A4668; --hover: #232D4B; --key: #56638B; --key-ink: #EEF2FA; --ghost: #5E6A8A;
-  --correct: #23A078; --on-correct: #FFFFFF; --present: #D9A02B; --on-present: #241A00; --present-soft: #3A3017;
+  --correct: #6F5DDB; --on-correct: #FFFFFF; --present: #F59467; --on-present: #2E1000; --present-soft: #41291D;
   --absent: #2E3654; --on-absent: #B9C2D8; --accent: #F0586B; --on-accent: #1A0B10; --focus: #7AA7FF;
   --backdrop: rgb(0 0 0 / 0.6); --shadow: 0 14px 40px rgb(0 0 0 / 0.5);
   color-scheme: dark;
@@ -114,7 +114,7 @@ button { font: inherit; color: inherit; }
 .tile[data-state="typed"] { border-color: var(--ink-soft); }
 .tile[data-state="ghost"] { color: var(--ghost); border-style: dashed; }
 .tile[data-state="correct"] { background: var(--correct); border-color: var(--correct); color: var(--on-correct); }
-.tile[data-state="present"] { background: var(--present); border-color: var(--present); color: var(--on-present); }
+.tile[data-state="present"] { background: var(--present); border-color: var(--present); color: var(--on-present); border-radius: 50%; }
 .tile[data-state="absent"] { background: var(--absent); border-color: var(--absent); color: var(--on-absent); }
 .tile.pop { animation: pop 0.12s ease-out; }
 .tile.flip { animation: flip 0.5s ease-in-out; }
@@ -280,8 +280,8 @@ const PRESETS = {
   P1: { tier: 'L', len: 3, tries: 6, hint: 'show', reveal: true, strict: false, challenge: false },
   P2: { tier: 'L', len: 4, tries: 6, hint: 0, reveal: true, strict: false, challenge: false },
   P3: { tier: 'M', len: 4, tries: 6, hint: 1, reveal: true, strict: true, challenge: false },
-  P4: { tier: 'M', len: 5, tries: 6, hint: 2, reveal: true, strict: true, challenge: false },
-  P5: { tier: 'U', len: 5, tries: 6, hint: 3, reveal: false, strict: true, challenge: false },
+  P4: { tier: 'M', len: 5, tries: 7, hint: 2, reveal: true, strict: true, challenge: false },
+  P5: { tier: 'U', len: 5, tries: 7, hint: 3, reveal: false, strict: true, challenge: false },
   P6: { tier: 'U', len: 6, tries: 6, hint: 3, reveal: false, strict: true, challenge: false },
 };
 const HINT_OPTS = ['show', 0, 1, 2, 3, 4, 'off'];
@@ -312,7 +312,7 @@ const I18N = {
     lettersN: '{n} letters', triesN: '{n} tries', board: 'Letter board', keyboard: 'Keyboard',
     enter: 'Enter', del: 'Delete',
     notEnough: 'Not enough letters', notWord: '“{w}” is not in the word list',
-    keepGreen: 'Keep {L} in box {n}', useLetter: 'Remember to use {L}',
+    keepBox: 'Keep {L} in box {n}', useLetter: 'Remember to use {L}',
     hintLockedOne: 'The hint opens after 1 more guess', hintLockedMany: 'The hint opens after {n} more guesses',
     hintOff: 'No hints at this level. You can do it!', showMeaning: 'Show the meaning', revealLetter: 'Reveal a letter',
     revealLeft: '{n} left', revealed: 'Box {n} is {L}', listen: 'Listen',
@@ -349,7 +349,7 @@ const I18N = {
     lettersN: '{n} 个字母', triesN: '{n} 次机会', board: '字母格', keyboard: '键盘',
     enter: '确定', del: '删除',
     notEnough: '字母还不够哦', notWord: '词库里没有 “{w}”，换一个试试',
-    keepGreen: '第 {n} 格要保留 {L}', useLetter: '记得用上 {L}',
+    keepBox: '第 {n} 格要保留 {L}', useLetter: '记得用上 {L}',
     hintLockedOne: '再猜 1 次就能看提示', hintLockedMany: '再猜 {n} 次就能看提示',
     hintOff: '这一级没有提示，加油！', showMeaning: '看词义提示', revealLetter: '揭示一个字母',
     revealLeft: '剩 {n} 次', revealed: '第 {n} 格是 {L}', listen: '听一听',
@@ -717,7 +717,7 @@ function confetti() {
   const dpr = window.devicePixelRatio || 1, W = innerWidth, H = innerHeight;
   cv.width = W * dpr; cv.height = H * dpr; ctx.scale(dpr, dpr);
   const cs = getComputedStyle(document.documentElement);
-  const colors = ['--correct', '--present', '--accent', '--focus'].map((v) => cs.getPropertyValue(v).trim() || '#1D9A71');
+  const colors = ['--correct', '--present', '--accent', '--focus'].map((v) => cs.getPropertyValue(v).trim() || '#5B4BC4');
   const parts = Array.from({ length: 110 }, () => ({
     x: W / 2 + (Math.random() - 0.5) * 160, y: H * 0.38, vx: (Math.random() - 0.5) * 11, vy: -Math.random() * 10 - 5,
     s: Math.random() * 7 + 5, r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.35, c: colors[(Math.random() * colors.length) | 0],
@@ -755,7 +755,7 @@ function challengeProblem(g) {
   const ans = game.answer.w;
   for (const prev of game.guesses) {
     const res = score(prev, ans);
-    for (let i = 0; i < ans.length; i++) if (res[i] === 'correct' && g[i] !== prev[i]) return t('keepGreen', { L: fmt(prev[i]), n: i + 1 });
+    for (let i = 0; i < ans.length; i++) if (res[i] === 'correct' && g[i] !== prev[i]) return t('keepBox', { L: fmt(prev[i]), n: i + 1 });
     const need = {};
     for (let i = 0; i < ans.length; i++) if (res[i] !== 'absent') need[prev[i]] = (need[prev[i]] || 0) + 1;
     for (const [ch, n] of Object.entries(need)) if (g.split(ch).length - 1 < n) return t('useLetter', { L: fmt(ch) });
@@ -882,7 +882,7 @@ function resetStats(btn) {
   openStats();
 }
 function shareText() {
-  const map = prefs.cb ? { correct: '🟧', present: '🟦', absent: '⬜' } : { correct: '🟩', present: '🟨', absent: '⬜' };
+  const map = prefs.cb ? { correct: '🟧', present: '🔵', absent: '⬜' } : { correct: '🟪', present: '🟠', absent: '⬜' };
   const sc = game.won ? game.guesses.length : 'X';
   const when = game.mode === 'daily' ? `${t('daily')} ${prettyDate(today)}` : t('practice');
   const grid = game.guesses.map((g) => score(g, game.answer.w).map((s) => map[s]).join('')).join('\n');
