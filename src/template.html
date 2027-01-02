@@ -3,7 +3,15 @@
 <meta name="description" content="A word-guessing game for Singapore primary school pupils, P1 to P6, with adjustable difficulty.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fredoka:wght@500;600;700&display=swap">
+<script>
+/* added from a script so that the game never waits for the fonts: a plain link leaves the page blank while Google Fonts does not answer */
+(() => {
+  const l = document.createElement('link');
+  l.rel = 'stylesheet';
+  l.href = 'https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fredoka:wght@500;600;700&display=swap';
+  document.head.appendChild(l);
+})();
+</script>
 <style>
 /* Layout: one centred play column sized to the screen like a handheld toy — header, P1–P6 level rail, board, hint strip, keyboard. */
 :root {
@@ -52,9 +60,9 @@
   --backdrop: rgb(0 0 0 / 0.6); --shadow: 0 14px 40px rgb(0 0 0 / 0.5);
   color-scheme: dark;
 }
-:root.cb { --correct: #F07A2E; --on-correct: #FFFFFF; --present: #3E9BEA; --on-present: #FFFFFF; --present-soft: #E3F0FC; }
-@media (prefers-color-scheme: dark) { :root.cb:not([data-theme="light"]) { --present-soft: #1B3046; } }
-:root.cb[data-theme="dark"] { --present-soft: #1B3046; }
+:root.cb { --correct: #1F7FD6; --on-correct: #FFFFFF; --present: #F59A4A; --on-present: #2E1400; --present-soft: #FFE9DD; }
+@media (prefers-color-scheme: dark) { :root.cb:not([data-theme="light"]) { --present-soft: #41291D; } }
+:root.cb[data-theme="dark"] { --present-soft: #41291D; }
 :root.lower { --case: lowercase; }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -67,7 +75,7 @@ body {
 }
 button { font: inherit; color: inherit; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.sr-only { position: absolute; top: 0; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 .app {
   height: 100%; min-height: 560px; max-width: 540px; margin: 0 auto;
@@ -161,6 +169,53 @@ button { font: inherit; color: inherit; }
 .key[data-state="present"] { background: var(--present); color: var(--on-present); }
 .key[data-state="absent"] { background: var(--absent); color: var(--on-absent); }
 @media (max-height: 700px) { .key { height: 48px; } .brand { font-size: 24px; } .chip { height: 36px; } }
+/* phones with little height (browser toolbars showing, or held sideways): the parts around the board shrink,
+   otherwise the board slides under the hint and the row being typed is hidden */
+@media (max-height: 740px) and (max-width: 500px), (max-height: 600px) {
+  .app, .play { gap: 6px; }
+  .meta { flex-wrap: nowrap; }
+  .meta p { font-size: 12px; line-height: 1.25; }
+  .meta .seg { flex: none; }
+  .hint { min-height: 48px; }
+  .clue { flex: 1; min-width: 0; padding-block: 5px; }
+  .clue p { font-size: 14px; line-height: 1.3; }
+  .clue + .hint-row { flex: none; width: 92px; }
+  .clue + .hint-row .btn { display: block; padding: 5px 6px; font-size: 13px; line-height: 1.25; }
+  .clue + .hint-row .btn svg { display: none; }
+}
+@media (max-height: 600px) {
+  .app { min-height: 540px; padding-block: 4px 8px; }
+  .top { padding-block: 0 4px; }
+  .icon-btn { height: 36px; }
+  .chip { height: 34px; }
+  .seg > button { height: 28px; }
+  .keyboard { gap: 5px; }
+  .key { height: 42px; }
+}
+/* phone held sideways: the board on the left and everything else on the right, so that the keyboard is on screen without scrolling */
+@media (orientation: landscape) and (max-height: 500px) {
+  .app {
+    display: grid; min-height: 0; max-width: 900px; gap: 4px 16px;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+    grid-template-areas: "board top" "board levels" "board meta" "board hint" "board keys";
+  }
+  .play { display: contents; }
+  .board-wrap { grid-area: board; }
+  .top { grid-area: top; padding-block: 0 2px; }
+  .levels { grid-area: levels; }
+  .meta { grid-area: meta; }
+  .hint { grid-area: hint; min-height: 0; overflow: auto; align-self: center; }
+  .hint, .hint-row { flex-wrap: nowrap; gap: 6px; }
+  .hint .btn { min-height: 34px; padding-inline: 8px; font-size: 13px; white-space: nowrap; }
+  .clue + .hint-row .btn { white-space: normal; }
+  .hint-lock { padding: 5px 10px; font-size: 13px; }
+  .keyboard { grid-area: keys; gap: 4px; }
+  .brand { font-size: 20px; }
+  .icon-btn { height: 30px; }
+  .chip { height: 28px; }
+  .key { height: min(40px, 11vh); }
+}
 
 .toast {
   position: fixed; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 64px); transform: translate(-50%, -8px);
@@ -388,6 +443,13 @@ const store = (() => {
 const prefs = Object.assign({ level: 'P3', mode: 'daily', upper: true, cb: false, sound: true, lang: 'en' }, store.prefs);
 store.prefs = prefs;
 function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (e) { /* storage unavailable */ } }
+// Another tab may have saved since this page was opened; without this, the next save here would wipe its results.
+function syncStore() {
+  try {
+    const s = JSON.parse(localStorage.getItem(STORE_KEY)) || {};
+    for (const k of ['stats', 'daily', 'recent']) if (s[k]) store[k] = s[k];
+  } catch (e) { /* storage unavailable */ }
+}
 
 // ---------- helpers ----------
 const $ = (s) => document.querySelector(s);
@@ -479,7 +541,7 @@ function tone(freq, dur, type, vol, when) {
   if (!prefs.sound) return;
   try {
     actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-    if (actx.state === 'suspended') actx.resume();
+    if (actx.state !== 'running') actx.resume(); // iOS also has 'interrupted', after a call or Siri
     const t0 = actx.currentTime + (when || 0);
     const o = actx.createOscillator(), g = actx.createGain();
     o.type = type || 'sine'; o.frequency.value = freq;
@@ -536,6 +598,7 @@ function newGame(restore) {
   today = sgToday();
   const list = wordList(cfg);
   busy = false;
+  closeDialog(el.result); // its buttons act on the current word, so it must not outlive the old one
   if (!list.length) { game = null; el.board.innerHTML = ''; return; }
   if (prefs.mode === 'daily') {
     const ans = dailyWord(list, bucketKey(), today);
@@ -596,9 +659,9 @@ function fitBoard() {
   if (!cfg) return;
   const W = el.boardWrap.clientWidth, H = el.boardWrap.clientHeight;
   if (!W || !H) return;
-  const gap = cfg.len >= 6 ? 5 : 6;
+  const gap = H < 260 ? 4 : cfg.len >= 6 ? 5 : 6;
   const size = Math.floor(Math.min((W - (cfg.len - 1) * gap) / cfg.len, (H - (cfg.tries - 1) * gap) / cfg.tries, 66));
-  el.board.style.setProperty('--tile', Math.max(26, size) + 'px');
+  el.board.style.setProperty('--tile', Math.max(18, size) + 'px');
   el.board.style.setProperty('--gap', gap + 'px');
 }
 function renderRow(r) {
@@ -777,8 +840,10 @@ function submit() {
   persistDaily();
   if (game.done) recordResult(game.won);
   busy = true;
+  const played = game;
   const tiles = [...el.board.children[r].children];
   const finishRow = () => {
+    if (game !== played) return; // level or mode changed while the tiles were turning
     renderRow(r);
     busy = false;
     renderKeyboard();
@@ -787,25 +852,27 @@ function submit() {
     el.announce.textContent = t('guessN', { n: r + 1, parts: res.map((s, i) => `${fmt(g[i])} ${t('st_' + s)}`).join(', ') });
     if (game.done) endGame();
   };
-  if (REDUCED) { res.forEach((s) => sfx[s]); finishRow(); return; }
+  if (REDUCED) { new Set(res).forEach((s) => sfx[s]()); finishRow(); return; }
   tiles.forEach((tile, i) => {
     setTimeout(() => {
       tile.classList.add('flip');
-      setTimeout(() => { tile.dataset.state = res[i]; sfx[res[i]](); }, FLIP / 2);
+      setTimeout(() => { if (game !== played) return; tile.dataset.state = res[i]; sfx[res[i]](); }, FLIP / 2);
     }, i * STAGGER);
   });
   setTimeout(() => { tiles.forEach((x) => x.classList.remove('flip')); finishRow(); }, (tiles.length - 1) * STAGGER + FLIP + 30);
 }
 function endGame() {
+  const ended = game;
+  const showResult = () => { if (game === ended && !document.querySelector('dialog[open]')) openResult(); };
   if (game.won) {
     const tiles = [...el.board.children[game.guesses.length - 1].children];
     if (!REDUCED) tiles.forEach((x, i) => { x.style.animationDelay = i * 90 + 'ms'; x.classList.add('bounce'); x.addEventListener('animationend', () => { x.classList.remove('bounce'); x.style.animationDelay = ''; }, { once: true }); });
     sfx.win();
-    setTimeout(confetti, REDUCED ? 0 : 450);
-    setTimeout(openResult, REDUCED ? 300 : 1500);
+    setTimeout(() => { if (game === ended) confetti(); }, REDUCED ? 0 : 450);
+    setTimeout(showResult, REDUCED ? 300 : 1500);
   } else {
     sfx.lose();
-    setTimeout(openResult, REDUCED ? 200 : 700);
+    setTimeout(showResult, REDUCED ? 200 : 700);
   }
 }
 function showHint() {
@@ -829,6 +896,7 @@ function revealLetter() {
 }
 
 // ---------- dialogs ----------
+let resetArmed = 0;
 function openDialog(d) { try { if (!d.open) d.showModal(); } catch (e) { d.setAttribute('open', ''); } }
 function closeDialog(d) { try { d.close(); } catch (e) { d.removeAttribute('open'); } }
 function dlgHead(title) { return `<div class="dlg-head"><h2>${esc(title)}</h2><button class="icon-btn" type="button" data-close aria-label="${esc(t('close'))}">${ICON.close}</button></div>`; }
@@ -851,6 +919,7 @@ function openHelp() {
   store.seenHelp = true; save();
 }
 function openStats() {
+  clearTimeout(resetArmed); resetArmed = 0;
   const s = store.stats[statsKey()];
   const detail = `${t('tier' + cfg.tier)} · ${t('lettersN', { n: cfg.len })}`;
   let body;
@@ -873,7 +942,6 @@ function openStats() {
   el.stats.innerHTML = `<div class="dlg">${dlgHead(t('stats'))}<p class="note">${esc(levelName(prefs.level))} · ${esc(detail)}</p>${body}</div>`;
   openDialog(el.stats);
 }
-let resetArmed = 0;
 function resetStats(btn) {
   if (!resetArmed) { btn.textContent = t('resetConfirm'); resetArmed = setTimeout(() => { resetArmed = 0; btn.textContent = t('resetStats'); }, 3000); return; }
   clearTimeout(resetArmed); resetArmed = 0;
@@ -882,16 +950,15 @@ function resetStats(btn) {
   openStats();
 }
 function shareText() {
-  const map = prefs.cb ? { correct: '🟧', present: '🔵', absent: '⬜' } : { correct: '🟪', present: '🟠', absent: '⬜' };
+  const map = prefs.cb ? { correct: '🟦', present: '🟠', absent: '⬜' } : { correct: '🟪', present: '🟠', absent: '⬜' };
   const sc = game.won ? game.guesses.length : 'X';
   const when = game.mode === 'daily' ? `${t('daily')} ${prettyDate(today)}` : t('practice');
   const grid = game.guesses.map((g) => score(g, game.answer.w).map((s) => map[s]).join('')).join('\n');
   return `Guess Lah! ${levelName(prefs.level)} · ${when} · ${sc}/${cfg.tries}\n${grid}`;
 }
 function countdown() {
-  const now = Date.now(), off = 8 * 3600e3, day = 864e5;
-  const next = (Math.floor((now + off) / day) + 1) * day - off;
-  const mins = Math.max(0, Math.ceil((next - now) / 60000));
+  const next = (dayNumber(today) + 1) * 864e5 - 8 * 3600e3; // midnight in Singapore after the day this word belongs to
+  const mins = Math.max(0, Math.ceil((next - Date.now()) / 60000));
   return t('nextDaily', { h: Math.floor(mins / 60), m: mins % 60 });
 }
 function openResult() {
@@ -1009,7 +1076,7 @@ document.addEventListener('click', (e) => {
   }
   if (b.dataset.pick) { prefs.level = b.dataset.pick; save(); closeDialog(el.help); newGame(); return; }
   if (b.dataset.mode) {
-    if (prefs.mode !== b.dataset.mode) { prefs.mode = b.dataset.mode; save(); newGame(); }
+    if (prefs.mode !== b.dataset.mode) { prefs.mode = b.dataset.mode; save(); newGame(); } else refreshDaily();
     return;
   }
   if (b.id === 'btn-help') return openHelp();
@@ -1023,8 +1090,8 @@ document.addEventListener('click', (e) => {
     case 'result': openResult(); break;
     case 'share': doShare(); break;
     case 'reset': resetStats(b); break;
-    case 'next': closeDialog(el.result); newGame(); break;
-    case 'practice': closeDialog(el.result); prefs.mode = 'practice'; save(); newGame(); break;
+    case 'next': newGame(); break;
+    case 'practice': prefs.mode = 'practice'; save(); newGame(); break;
     default: break;
   }
 });
@@ -1040,9 +1107,15 @@ document.addEventListener('keydown', (e) => {
 });
 if ('ResizeObserver' in window) new ResizeObserver(() => fitBoard()).observe(el.boardWrap);
 else window.addEventListener('resize', fitBoard);
-document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible' && prefs.mode === 'daily' && sgToday() !== today && !busy) newGame();
-});
+// Move on when the day of the daily word is over, or when the word was played further in another tab.
+function refreshDaily() {
+  if (!game || busy || prefs.mode !== 'daily') return;
+  const s = store.daily[dailyKey()];
+  if (sgToday() !== today || (s && s.w === game.answer.w && s.guesses.length > game.guesses.length)) newGame();
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { syncStore(); refreshDaily(); } });
+window.addEventListener('storage', (e) => { if (e.key === STORE_KEY) { syncStore(); refreshDaily(); } });
+el.result.addEventListener('close', refreshDaily);
 
 // ---------- boot ----------
 function snapshot() {

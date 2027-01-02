@@ -25,7 +25,7 @@
 {"w":"car","c":"A vehicle with four wheels that a family drives.","e":"Dad washed the car on Sunday.","i":"🚗"},
 {"w":"jet","c":"A very fast plane.","e":"A jet flew high above the clouds.","i":"🛩️"},
 {"w":"net","c":"Strings tied together with holes, used to catch fish.","e":"The ball went into the net.","i":"🥅"},
-{"w":"fan","c":"It spins to blow cool air on a hot day.","e":"The fan in our HDB flat keeps us cool.","i":"🪭"},
+{"w":"fan","c":"It spins to blow cool air on a hot day.","e":"The fan in our HDB flat keeps us cool."},
 {"w":"mum","c":"Your mother.","e":"My mum cooks chicken rice for dinner.","i":"👩"},
 {"w":"dad","c":"Your father.","e":"My dad reads me a story at night.","i":"👨"},
 {"w":"leg","c":"The body part you stand and walk on.","e":"Mei Mei hopped on one leg.","i":"🦵"},
